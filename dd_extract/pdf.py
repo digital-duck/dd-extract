@@ -76,7 +76,7 @@ class PDFExtractor:
             total += len(text)
             if total >= self.max_chars:
                 break
-        return "\n".join(parts)[: self.max_chars]
+        return "\n".join(parts)[: self.max_chars].replace("\x00", "")
 
     def _docling(self, data: bytes) -> str:
         try:
@@ -93,7 +93,7 @@ class PDFExtractor:
             converter = DocumentConverter()
             result = converter.convert(tmp_path)
             md = result.document.export_to_markdown()
-            return md[: self.max_chars]
+            return md[: self.max_chars].replace("\x00", "")
         finally:
             if tmp_path and os.path.exists(tmp_path):
                 os.unlink(tmp_path)
